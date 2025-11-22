@@ -405,7 +405,7 @@
         }
 
         function checkout() {
-            let text = "Hello Nights Only! I'd like to order:%0A%0A";
+            let text = "Hello Nights Only! I'd like to order:\n\n";
             let total = 0;
 
             for (let i in cart) {
@@ -422,11 +422,11 @@
                 }
 
                 lineItem += ` (₹${itemPrice * qty})`;
-                text += lineItem + "%0A";
+                text += lineItem + "\n";
                 total += itemPrice * qty;
             }
 
-            text += `%0A*Total To Pay: ₹${total}*%0A%0AMy Location: `;
+            text += `\n*Total To Pay: ₹${total}*\n\nMy Location: `;
             
             let encodedText = encodeURIComponent(text);
             window.open(`https://wa.me/917010188300?text=${encodedText}`, '_blank');
