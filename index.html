@@ -1,0 +1,438 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Nights Only - Midnight Food & Juice</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <link href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.0.0/css/all.min.css" rel="stylesheet">
+    <style>
+        @import url('https://fonts.googleapis.com/css2?family=Oswald:wght@400;600&family=Roboto:wght@400;500&display=swap');
+        
+        body {
+            font-family: 'Roboto', sans-serif;
+            background-color: #121212;
+            color: #e0e0e0;
+            padding-bottom: 130px; /* Space for banner + cart */
+        }
+        
+        h1, h2, h3, .brand-font { font-family: 'Oswald', sans-serif; }
+
+        .gold-text { color: #FFD700; }
+        .gold-bg { background-color: #FFD700; color: #000; }
+        
+        /* --- OFFER BANNER ANIMATION --- */
+        .offer-pulse {
+            animation: pulse-gold 2s infinite;
+        }
+        @keyframes pulse-gold {
+            0% { box-shadow: 0 0 0 0 rgba(255, 215, 0, 0.7); }
+            70% { box-shadow: 0 0 0 10px rgba(255, 215, 0, 0); }
+            100% { box-shadow: 0 0 0 0 rgba(255, 215, 0, 0); }
+        }
+
+        /* --- CATEGORY SCROLL UX --- */
+        .category-scroll::-webkit-scrollbar { display: none; }
+        .category-scroll { 
+            -ms-overflow-style: none; 
+            scrollbar-width: none; 
+            scroll-behavior: smooth; 
+        }
+
+        .nav-wrapper {
+            position: relative;
+            background-color: #1a1a1a;
+        }
+
+        .nav-wrapper::after {
+            content: '';
+            position: absolute;
+            top: 0;
+            right: 0;
+            width: 40px;
+            height: 100%;
+            background: linear-gradient(to right, transparent, #1a1a1a);
+            pointer-events: none; 
+        }
+        
+        .scroll-arrow {
+            position: absolute;
+            right: 5px;
+            top: 50%;
+            transform: translateY(-50%);
+            color: #FFD700;
+            font-size: 10px;
+            animation: bounceRight 1s infinite;
+            pointer-events: none;
+            z-index: 10;
+        }
+
+        @keyframes bounceRight {
+            0%, 100% { transform: translate(0, -50%); }
+            50% { transform: translate(3px, -50%); }
+        }
+
+        .item-card {
+            background-color: #1E1E1E;
+            border: 1px solid #333;
+            transition: all 0.2s;
+        }
+        .veg-icon { border: 2px solid green; color: green; padding: 2px; font-size: 10px; }
+        .nonveg-icon { border: 2px solid red; color: red; padding: 2px; font-size: 10px; }
+
+        /* --- FLOATING CART STYLES --- */
+        .floating-cart {
+            position: fixed;
+            bottom: 20px;
+            left: 5%;
+            width: 90%;
+            background: #FFD700;
+            color: black;
+            border-radius: 15px;
+            box-shadow: 0 10px 25px rgba(0,0,0,0.5);
+            z-index: 1000;
+            display: none; 
+            animation: slideUp 0.3s ease-out;
+            cursor: pointer; 
+            transition: transform 0.2s;
+        }
+
+        .floating-cart:hover {
+            transform: scale(1.02); 
+        }
+
+        @keyframes slideUp {
+            from { transform: translateY(100px); }
+            to { transform: translateY(0); }
+        }
+
+        /* Map Container */
+        .map-container iframe {
+            filter: grayscale(100%) invert(92%) contrast(83%); 
+            border-radius: 10px;
+        }
+    </style>
+</head>
+<body>
+
+    <div id="offer-banner" class="hidden bg-gradient-to-r from-yellow-600 via-yellow-500 to-yellow-600 text-black text-center py-2 font-bold text-sm sticky top-0 z-[60] shadow-lg">
+        🎉 OPENING OFFER: BUY 2 GET 1 FREE! 🎉
+    </div>
+
+    <header class="sticky top-0 z-50 bg-[#121212] border-b border-gray-800 shadow-md" style="top: 0px;" id="main-header">
+        <div class="container mx-auto px-4 py-3 flex justify-between items-center">
+            
+            <div class="flex items-center">
+                <img src="logo.jpg" onerror="this.style.display='none'" alt="Logo" class="h-12 w-12 object-contain mr-3 rounded-full border border-[#FFD700] p-1"> 
+                <div>
+                    <h1 class="text-xl font-bold gold-text uppercase tracking-wide leading-none">Nights Only</h1>
+                    <p class="text-[10px] text-gray-400">Midnight Food & Juice</p>
+                </div>
+            </div>
+
+            <div class="text-right">
+                <a href="https://wa.me/917010188300" class="flex flex-col items-end text-gray-300 hover:text-white">
+                    <div class="flex items-center bg-green-600 text-white px-3 py-1 rounded-full text-xs font-bold mb-1 shadow-lg hover:bg-green-500 transition">
+                        <i class="fab fa-whatsapp mr-1 text-sm"></i> Whatsapp
+                    </div>
+                    <span class="text-[10px] text-gray-500 font-mono">70101 88300</span>
+                </a>
+            </div>
+        </div>
+        
+        <div class="nav-wrapper">
+            <div id="cat-scroll" class="flex overflow-x-auto whitespace-nowrap px-4 py-3 space-x-3 category-scroll">
+                <button onclick="filterMenu('all')" class="px-4 py-1 rounded-full bg-gray-800 text-gray-300 text-sm hover:bg-[#FFD700] hover:text-black transition active-cat ring-1 ring-gray-700 flex-shrink-0">All</button>
+                <button onclick="filterMenu('Soup')" class="px-4 py-1 rounded-full bg-gray-800 text-gray-300 text-sm hover:bg-[#FFD700] hover:text-black transition flex-shrink-0">Soup</button>
+                <button onclick="filterMenu('Starters')" class="px-4 py-1 rounded-full bg-gray-800 text-gray-300 text-sm hover:bg-[#FFD700] hover:text-black transition flex-shrink-0">Starters</button>
+                <button onclick="filterMenu('Biryani')" class="px-4 py-1 rounded-full bg-gray-800 text-gray-300 text-sm hover:bg-[#FFD700] hover:text-black transition flex-shrink-0">Biryani</button>
+                <button onclick="filterMenu('Chinese')" class="px-4 py-1 rounded-full bg-gray-800 text-gray-300 text-sm hover:bg-[#FFD700] hover:text-black transition flex-shrink-0">Chinese</button>
+                <button onclick="filterMenu('Tandoori')" class="px-4 py-1 rounded-full bg-gray-800 text-gray-300 text-sm hover:bg-[#FFD700] hover:text-black transition flex-shrink-0">Tandoori</button>
+                <button onclick="filterMenu('Indian Main')" class="px-4 py-1 rounded-full bg-gray-800 text-gray-300 text-sm hover:bg-[#FFD700] hover:text-black transition flex-shrink-0">Roti/Gravy</button>
+                <button onclick="filterMenu('Crispy')" class="px-4 py-1 rounded-full bg-gray-800 text-gray-300 text-sm hover:bg-[#FFD700] hover:text-black transition flex-shrink-0">Crispy/Burger</button>
+                <button onclick="filterMenu('Drinks')" class="px-4 py-1 rounded-full bg-gray-800 text-gray-300 text-sm hover:bg-[#FFD700] hover:text-black transition flex-shrink-0">Drinks/Dessert</button>
+                <div class="w-8 flex-shrink-0"></div> 
+            </div>
+            <i class="fas fa-chevron-right scroll-arrow"></i>
+        </div>
+    </header>
+
+    <div id="offer-status" class="container mx-auto px-4 mt-4 hidden">
+        <div class="bg-[#1E1E1E] border border-[#FFD700] rounded-lg p-3 text-center">
+            <p class="text-[#FFD700] text-sm font-bold"><i class="fas fa-gift mr-1"></i> Opening Offer!</p>
+            <p class="text-xs text-gray-400">Buy 2 of the same item, we add a 3rd one FREE!</p>
+        </div>
+    </div>
+
+    <div id="menu-container" class="container mx-auto px-4 py-6 grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-4">
+        </div>
+
+    <footer class="text-center py-8 text-gray-600 text-sm bg-[#0d0d0d]">
+        <p class="mb-2 text-gray-400 font-bold text-lg uppercase">Nights Only Food Shop</p>
+        <p class="mb-4 text-[#FFD700]">Open 7:00 PM - 4:00 AM</p>
+        
+        <div class="map-container mx-auto max-w-md px-4 mb-4">
+            <iframe 
+                width="100%" 
+                height="200" 
+                frameborder="0" 
+                style="border:0" 
+                src="https://maps.google.com/maps?q=668/917B, B.V Colony, 20th street, Vyasarpadi, Chennai-600039&t=&z=15&ie=UTF8&iwloc=&output=embed" 
+                allowfullscreen>
+            </iframe>
+            <a href="https://maps.google.com/?q=13.1150197982788,80.2578353881836" target="_blank" class="block mt-2 text-xs text-gray-400 hover:text-[#FFD700] underline">
+                <i class="fas fa-map-marker-alt"></i> 668/917B, B.V Colony, 20th street, Vyasarpadi, Chennai-39
+            </a>
+        </div>
+
+        <p class="text-xs text-gray-700 mt-4"><i class="fas fa-motorcycle"></i> Free Delivery within 5km</p>
+    </footer>
+
+    <div id="cart-bar" class="floating-cart flex justify-between items-center px-5 py-3" onclick="checkout()">
+        <div class="flex flex-col">
+            <span class="font-bold text-lg"><span id="cart-count">0</span> Items</span>
+            <div class="flex flex-col">
+                <span class="text-xs font-medium">Total: ₹<span id="cart-total">0</span></span>
+                <span id="bonus-msg" class="text-[11px] text-black font-bold hidden bg-white px-1 rounded mt-1"><i class="fas fa-gift text-red-600"></i> +<span id="bonus-count">0</span> FREE ITEMS!</span>
+            </div>
+        </div>
+        <div class="flex items-center font-bold">
+            Checkout <i class="fab fa-whatsapp ml-2 text-xl"></i>
+        </div>
+    </div>
+
+    <script>
+        // --- CONFIGURATION ---
+        const TEST_MODE = true; 
+        const OFFER_DATE_STR = "Sun Nov 23 2025";
+
+        function isOfferActive() {
+            const today = new Date().toDateString();
+            return today === OFFER_DATE_STR;
+        }
+
+        // --- UX: Scroll Hint & Offer Banner ---
+        window.onload = function() {
+            if (isOfferActive()) {
+                document.getElementById('offer-banner').classList.remove('hidden');
+                document.getElementById('offer-status').classList.remove('hidden');
+                document.getElementById('cart-bar').classList.add('offer-pulse');
+                document.getElementById('main-header').style.top = "36px"; 
+            }
+
+            const scrollContainer = document.getElementById('cat-scroll');
+            setTimeout(() => {
+                scrollContainer.scrollLeft = 40;
+                setTimeout(() => {
+                    scrollContainer.scrollLeft = 0;
+                }, 400);
+            }, 1000); 
+        };
+
+        // --- MENU DATA ---
+        const menu = [
+            // SOUP
+            { name: "Mushroom Soup", price: 79, type: "veg", cat: "Soup" },
+            { name: "Manchow Soup", price: 79, type: "veg", cat: "Soup" },
+            { name: "Chicken Manchow Soup", price: 89, type: "nonveg", cat: "Soup" },
+
+            // STARTERS (VEG)
+            { name: "Spring Roll", price: 99, type: "veg", cat: "Starters" },
+            { name: "Cutlet", price: 99, type: "veg", cat: "Starters" },
+            { name: "Cheese Ball", price: 99, type: "veg", cat: "Starters" },
+            { name: "Gobi Manchurian", price: 139, type: "veg", cat: "Starters" },
+            { name: "Creamy Potatoes", price: 139, type: "veg", cat: "Starters" },
+            { name: "Creamy Mushroom", price: 139, type: "veg", cat: "Starters" },
+
+            // STARTERS (NON VEG)
+            { name: "Chicken 65 (7 pcs)", price: 159, type: "nonveg", cat: "Starters" },
+            { name: "Fried Chicken (7 pcs)", price: 159, type: "nonveg", cat: "Starters" },
+            { name: "Honey Wings", price: 159, type: "nonveg", cat: "Starters" },
+            { name: "Lemon Chicken", price: 159, type: "nonveg", cat: "Starters" },
+            { name: "Chilli Chicken", price: 159, type: "nonveg", cat: "Starters" },
+            { name: "Pepper Chicken (Melagu Varuval)", price: 159, type: "nonveg", cat: "Starters" },
+            { name: "Chilli Fish", price: 179, type: "nonveg", cat: "Starters" },
+            { name: "Chilli Prawns", price: 199, type: "nonveg", cat: "Starters" },
+            { name: "Butter Garlic Prawns", price: 199, type: "nonveg", cat: "Starters" },
+
+            // BIRIYANI
+            { name: "Hyderabadi Dum Biryani", price: 199, type: "nonveg", cat: "Biryani" },
+            { name: "Hyd Chicken 65 Biryani", price: 179, type: "nonveg", cat: "Biryani" },
+            { name: "Egg Biryani", price: 149, type: "nonveg", cat: "Biryani" },
+
+            // CHINESE
+            { name: "Veg Fried Rice (Mixed)", price: 169, type: "veg", cat: "Chinese" },
+            { name: "Veg Noodles (Mixed)", price: 169, type: "veg", cat: "Chinese" },
+            { name: "Gobi Fried Rice", price: 99, type: "veg", cat: "Chinese" },
+            { name: "Mushroom Fried Rice", price: 129, type: "veg", cat: "Chinese" },
+            { name: "Paneer Fried Rice", price: 149, type: "veg", cat: "Chinese" },
+            { name: "Chicken Fried Rice", price: 159, type: "nonveg", cat: "Chinese" },
+            { name: "Chicken Noodles", price: 159, type: "nonveg", cat: "Chinese" },
+            { name: "Fish Fried Rice", price: 169, type: "nonveg", cat: "Chinese" },
+            { name: "Prawn Fried Rice", price: 179, type: "nonveg", cat: "Chinese" },
+            { name: "Mixed Non-Veg Fried Rice", price: 199, type: "nonveg", cat: "Chinese" },
+            { name: "Schezwan Chicken Rice", price: 169, type: "nonveg", cat: "Chinese" },
+
+            // TANDOORI & GRILL
+            { name: "Tandoori Chicken (Half)", price: 240, type: "nonveg", cat: "Tandoori" },
+            { name: "Tandoori Chicken (Full)", price: 450, type: "nonveg", cat: "Tandoori" },
+            { name: "Grilled Chicken (Half)", price: 240, type: "nonveg", cat: "Tandoori" },
+            { name: "Grilled Chicken (Full)", price: 450, type: "nonveg", cat: "Tandoori" },
+            { name: "Paneer Tikka", price: 159, type: "veg", cat: "Tandoori" },
+            { name: "Mushroom Tikka", price: 99, type: "veg", cat: "Tandoori" },
+
+            // INDIAN MAIN
+            { name: "Butter Chicken", price: 199, type: "nonveg", cat: "Indian Main" },
+            { name: "Chicken Tikka Masala", price: 199, type: "nonveg", cat: "Indian Main" },
+            { name: "Chettinad Chicken Pepper Masala", price: 179, type: "nonveg", cat: "Indian Main" },
+            { name: "Kadai Paneer Butter Masala", price: 199, type: "veg", cat: "Indian Main" },
+            { name: "Vegetable Sabji", price: 179, type: "veg", cat: "Indian Main" },
+            { name: "Butter Naan", price: 49, type: "veg", cat: "Indian Main" },
+            { name: "Garlic Naan", price: 49, type: "veg", cat: "Indian Main" },
+            { name: "Phulka (1 pc)", price: 29, type: "veg", cat: "Indian Main" },
+
+            // CRISPY & BURGER
+            { name: "Chicken Lollipop (5 pcs)", price: 99, type: "nonveg", cat: "Crispy" },
+            { name: "Chicken Wings (5 pcs)", price: 129, type: "nonveg", cat: "Crispy" },
+            { name: "French Fries", price: 99, type: "veg", cat: "Crispy" },
+            { name: "Chicken Burger", price: 129, type: "nonveg", cat: "Crispy" },
+            { name: "Veg Burger", price: 99, type: "veg", cat: "Crispy" },
+
+            // DRINKS & DESSERT
+            { name: "Milk Shake (Choc/Van/Straw)", price: 99, type: "veg", cat: "Drinks" },
+            { name: "Mojito (Mint/Apple/Blue)", price: 69, type: "veg", cat: "Drinks" },
+            { name: "Falooda Special", price: 149, type: "veg", cat: "Drinks" },
+            { name: "Brownie", price: 99, type: "veg", cat: "Drinks" },
+            { name: "Kulfi", price: 99, type: "veg", cat: "Drinks" },
+            { name: "Coke", price: 40, type: "veg", cat: "Drinks" },
+        ];
+
+        let cart = {};
+        const container = document.getElementById("menu-container");
+
+        function render(filterCat = 'all') {
+            container.innerHTML = "";
+            menu.forEach((item, index) => {
+                if (filterCat !== 'all' && item.cat !== filterCat) return;
+
+                const card = document.createElement("div");
+                card.className = "item-card rounded-lg p-4 flex justify-between items-center shadow-sm";
+                const icon = item.type === 'veg' ? '<i class="fas fa-circle veg-icon"></i>' : '<i class="fas fa-circle nonveg-icon"></i>';
+                
+                const qty = cart[index] || 0;
+                const btnHtml = qty === 0 
+                    ? `<button onclick="add(${index})" class="bg-[#333] text-[#FFD700] border border-[#FFD700] px-4 py-1 rounded text-sm font-bold active:scale-95 cursor-pointer">ADD</button>`
+                    : `<div class="flex items-center bg-[#FFD700] text-black rounded overflow-hidden cursor-default">
+                        <button onclick="remove(${index})" class="px-3 py-1 font-bold cursor-pointer hover:bg-[#ffc700]">-</button>
+                        <span class="px-2 font-bold text-sm">${qty}</span>
+                        <button onclick="add(${index})" class="px-3 py-1 font-bold cursor-pointer hover:bg-[#ffc700]">+</button>
+                       </div>`;
+
+                card.innerHTML = `
+                    <div class="flex-1">
+                        <div class="flex items-center mb-1">${icon} <h3 class="ml-2 font-medium text-gray-200">${item.name}</h3></div>
+                        <p class="text-gray-400 font-bold">₹${item.price}</p>
+                    </div>
+                    <div class="ml-2">
+                        ${btnHtml}
+                    </div>
+                `;
+                container.appendChild(card);
+            });
+        }
+
+        function add(index) {
+            cart[index] = (cart[index] || 0) + 1;
+            updateUI(index);
+        }
+
+        function remove(index) {
+            if (cart[index] > 0) {
+                cart[index]--;
+                if (cart[index] === 0) delete cart[index];
+            }
+            updateUI(index);
+        }
+
+        // --- NEW LOGIC: CALCULATE BONUS ITEMS ---
+        function calculateTotals() {
+            let total = 0;
+            let totalItems = 0;
+            let bonusItems = 0;
+
+            for (let i in cart) {
+                const qty = cart[i];
+                total += menu[i].price * qty;
+                totalItems += qty;
+
+                // Offer Logic: Every 2 items = 1 Free
+                if (isOfferActive()) {
+                    bonusItems += Math.floor(qty / 2);
+                }
+            }
+
+            return { total, totalItems, bonusItems };
+        }
+
+        function updateUI(index) {
+            render(currentCategory); 
+            
+            const totals = calculateTotals();
+            const cartBar = document.getElementById("cart-bar");
+            const bonusMsg = document.getElementById("bonus-msg");
+
+            if (totals.totalItems > 0) {
+                cartBar.style.display = "flex";
+                document.getElementById("cart-count").innerText = totals.totalItems;
+                document.getElementById("cart-total").innerText = totals.total;
+                
+                // Show Bonus Items Badge
+                if (totals.bonusItems > 0) {
+                    bonusMsg.classList.remove('hidden');
+                    document.getElementById("bonus-count").innerText = totals.bonusItems;
+                } else {
+                    bonusMsg.classList.add('hidden');
+                }
+            } else {
+                cartBar.style.display = "none";
+            }
+        }
+
+        let currentCategory = 'all';
+        function filterMenu(cat) {
+            currentCategory = cat;
+            render(cat);
+        }
+
+        function checkout() {
+            let text = "Hello Nights Only! I'd like to order:%0A%0A";
+            let total = 0;
+
+            for (let i in cart) {
+                const itemPrice = menu[i].price;
+                const qty = cart[i];
+                let lineItem = `- ${menu[i].name} x ${qty}`;
+                
+                // Add Free Item Text for this specific item
+                if (isOfferActive()) {
+                    const freeQty = Math.floor(qty / 2);
+                    if (freeQty > 0) {
+                        lineItem += ` *+ ${freeQty} FREE*`;
+                    }
+                }
+
+                lineItem += ` (₹${itemPrice * qty})`;
+                text += lineItem + "%0A";
+                total += itemPrice * qty;
+            }
+
+            text += `%0A*Total To Pay: ₹${total}*%0A%0AMy Location: `;
+            
+            let encodedText = encodeURIComponent(text);
+            window.open(`https://wa.me/917010188300?text=${encodedText}`, '_blank');
+        }
+
+        render();
+    </script>
+</body>
+</html>
